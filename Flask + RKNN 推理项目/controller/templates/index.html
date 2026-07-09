@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>嵌入式芯片与系统设计竞赛</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background-color: #484856;
+            min-height: 100vh;
+            padding: 25px 20px;
+            font-family: "Microsoft Yahei", sans-serif;
+        }
+        h1 {
+            color: whitesmoke;
+            text-align: center;
+            margin-bottom: 25px;
+            font-weight: 500;
+            font-size: 24px;
+        }
+        .main-container {
+            display: flex;
+            gap: 25px;
+            justify-content: center;
+            /* 核心修改：从顶部对齐改为垂直居中对齐 */
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        /* 左侧：视频+按钮区 */
+        .left-panel {
+            flex: 1;
+            max-width: 720px;
+        }
+        .recorder {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .btn {
+            padding: 8px 18px;
+            margin: 0 6px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            background: #f0f0f0;
+            font-size: 14px;
+        }
+        .btn:hover {
+            background: #dcdcdc;
+        }
+        #video {
+            width: 100%;
+            display: block;
+            border-radius: 6px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+        #download {
+            display: inline-block;
+            margin-left: 8px;
+        }
+
+        /* 右侧：报警面板区 */
+        .right-panel {
+            width: 260px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+        .alert-card {
+            background: #3a3a48;
+            border-radius: 8px;
+            padding: 20px;
+            color: #fff;
+            text-align: center;
+            border: 2px solid #5a5a6a;
+            transition: all 0.3s;
+        }
+        .alert-card .alert-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        .alert-card .alert-status {
+            font-size: 14px;
+            color: #2ecc71;
+            font-weight: 500;
+        }
+        /* 报警触发状态 */
+        .alert-card.active {
+            border-color: #e74c3c;
+            background: rgba(231, 76, 60, 0.2);
+            animation: blink 1s infinite;
+        }
+        .alert-card.active .alert-status {
+            color: #e74c3c;
+        }
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+    </style>
+</head>
+<body>
+<h1>边防哨所多模态智能警戒安防系统</h1>
+
+<div class="main-container">
+    <!-- 左侧：控制按钮 + 视频 -->
+    <div class="left-panel">
+        <div class="top">
+            <div class="recorder" id="recorder">
+                <button id="record" class="btn">录制视频</button>
+                <button id="stop" class="btn">暂停录制</button>
+                <button id="process" class="btn">开启检测</button>
+                <button id="pause" class="btn">暂停检测</button>
+                <input type="button" class="btn" value="退出登录"
+                    onclick="window.location.href='{{ url_for('user.logout') }}'">
+                <a id="download"></a>
+            </div>
+        </div>
+        <img id="video" src="{{ url_for('home.video_viewer') }}" alt="实时监控">
+    </div>
+
+    <!-- 右侧：报警信息区 -->
+    <div class="right-panel">
+        <div class="alert-card" id="fire-alert">
+            <div class="alert-title">🔥 火焰报警</div>
+            <div class="alert-status">正常</div>
+        </div>
+        <div class="alert-card" id="smoke-alert">
+            <div class="alert-title">💨 烟雾报警</div>
+            <div class="alert-status">正常</div>
+        </div>
+        <div class="alert-card" id="person-alert">
+            <div class="alert-title">⚠️ 警戒区域报警</div>
+            <div class="alert-status">正常</div>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript" src="{{ url_for('static', filename='button_process.js') }}"></script>
+<script>
+    // 定时更新报警状态（每500ms请求一次）
+    function updateAlertStatus() {
+        fetch("{{ url_for('home.alert_status') }}")
+            .then(res => res.json())
+            .then(data => {
+                // 火焰报警
+                const fireCard = document.getElementById('fire-alert');
+                if (data.fire) {
+                    fireCard.classList.add('active');
+                    fireCard.querySelector('.alert-status').textContent = '报警中';
+                } else {
+                    fireCard.classList.remove('active');
+                    fireCard.querySelector('.alert-status').textContent = '正常';
+                }
+
+                // 烟雾报警
+                const smokeCard = document.getElementById('smoke-alert');
+                if (data.smoke) {
+                    smokeCard.classList.add('active');
+                    smokeCard.querySelector('.alert-status').textContent = '报警中';
+                } else {
+                    smokeCard.classList.remove('active');
+                    smokeCard.querySelector('.alert-status').textContent = '正常';
+                }
+
+                // 警戒区域（人员）报警
+                const personCard = document.getElementById('person-alert');
+                if (data.person) {
+                    personCard.classList.add('active');
+                    personCard.querySelector('.alert-status').textContent = '报警中';
+                } else {
+                    personCard.classList.remove('active');
+                    personCard.querySelector('.alert-status').textContent = '正常';
+                }
+            })
+            .catch(() => {});
+    }
+    // 启动定时轮询
+    setInterval(updateAlertStatus, 500);
+</script>
+</body>
+</html>

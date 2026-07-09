@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Login</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <script type="application/x-javascript"> addEventListener("load", function () {
+        setTimeout(hideURLbar, 0);
+    }, false);
+
+    function hideURLbar() {
+        window.scrollTo(0, 1);
+    } </script>
+    <link href="../static/css/style.css" rel='stylesheet' type='text/css'/>
+    <!--字体-->
+    <link href='http://fonts.useso.com/css?family=PT+Sans:400,700,400italic,700italic|Oswald:400,300,700'
+          rel='stylesheet' type='text/css'>
+    <link href='http://fonts.useso.com/css?family=Exo+2' rel='stylesheet' type='text/css'>
+    <!--//js-->
+    <script src="http://ajax.useso.com/ajax/libs/jquery/1.11.0/jquery.min.js"></script>
+    <!-- 新增：控制图片大小的样式 -->
+    <style>
+        /* 头像容器样式 */
+        .avtar {
+            text-align: center; /* 图片居中 */
+            padding: 10px 0; /* 上下留白 */
+        }
+        /* 图片核心样式：自适应+固定最大尺寸 */
+        .avtar img {
+            width: 80px; /* 基础宽度（可自行调整，比如60px/100px） */
+            max-width: 100%; /* 自适应：不超过容器宽度 */
+            height: auto; /* 保持宽高比，避免变形 */
+            display: block; /* 消除默认空隙 */
+            margin: 0 auto; /* 水平居中 */
+        }
+        /* 响应式适配：小屏幕进一步缩小 */
+        @media (max-width: 480px) {
+            .avtar img {
+                width: 60px; /* 手机端更小 */
+            }
+        }
+    </style>
+</head>
+<body>
+<script>$(document).ready(function (c) {
+    $('.close').on('click', function (c) {
+        $('.login-form').fadeOut('slow', function (c) {
+            $('.login-form').remove();
+        });
+    });
+});
+</script>
+<!--SIGN UP-->
+<h1>边防哨所多模态智能警戒安防监控检测</h1>
+<div class="login-form">
+    <div class="close"></div>
+    <div class="head-info">
+        <label class="lbl-1"> </label>
+        <label class="lbl-2"> </label>
+        <label class="lbl-3"> </label>
+    </div>
+    <div class="clear"></div>
+    <div class="avtar">
+        <img src="../static/images/anfang.png"/>
+    </div>
+    <form method="post" action="{{ url_for("user.login") }}">
+        <input type="text" class="text" name="username" value="Username" onfocus="this.value = '';"
+               onblur="if (this.value == '') {this.value = 'Username';}">
+        <div class="key">
+            <input type="password" name="password" value="Passowrd" onfocus="this.value = '';"
+                   onblur="if (this.value == '') {this.value = 'Password';}">
+        </div>
+        <div class="signin">
+            <input type="submit" value="Login">
+            {% if errmsg %} {# 判断是否有错误信息 #}
+
+                <div class="error_tip" style="display: block;color: red">{{ errmsg }}</div>
+
+            {% endif %}
+        </div>
+    </form>
+
+</div>
+<div class="copy-rights">
+    <p>  </a></p>
+</div>
+
+</body>
+</html>
