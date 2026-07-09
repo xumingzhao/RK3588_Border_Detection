@@ -1,0 +1,2 @@
+# RK3588_Border_Detection
+基于RK3588的边防智能安防检测告警系统源码
